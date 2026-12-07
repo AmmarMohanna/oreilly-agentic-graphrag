@@ -46,6 +46,10 @@ secrets before running the notebooks:
 In Colab, open the left sidebar, choose **Secrets**, add `GOOGLE_API_KEY`, and
 enable notebook access. Add `HF_TOKEN` the same way if you have one.
 
+Labs 1, 3, 4, and 5 need available Gemini API quota. If Gemini returns
+HTTP 402 for depleted credits, check the key's project balance in Google AI
+Studio. Lab 2 runs without a Gemini key.
+
 ## Data Availability
 
 All workshop data and helper files are included in this repository. When a lab
