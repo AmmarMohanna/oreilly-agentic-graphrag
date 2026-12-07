@@ -9,18 +9,26 @@
 from __future__ import annotations
 
 import subprocess, sys
+
+try:
+    from google.colab import ai as colab_ai
+except ImportError:
+    colab_ai = None
+
 subprocess.run([
     sys.executable, "-m", "pip", "install", "-q",
-    "langchain-google-genai==4.3.4",
     "langchain-core>=1.8.0,<2",
     "langchain-huggingface>=1.2.2",
-    "google-genai==2.12.1",
-    "google-auth==2.49.0",
     "sentence-transformers>=3.0",
     "networkx>=3.3",
     "matplotlib>=3.9",
     "nest_asyncio",
 ], check=True)
+if colab_ai is None:
+    subprocess.run([
+        sys.executable, "-m", "pip", "install", "-q", "langchain-google-genai==4.3.4",
+        "google-genai==2.12.1", "google-auth==2.49.0",
+    ], check=True)
 
 import json
 import pathlib
@@ -38,7 +46,6 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.tools import tool
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_huggingface import HuggingFaceEmbeddings
 
 print("Libraries ready.")
@@ -48,45 +55,30 @@ print("Libraries ready.")
 import os
 
 
-def load_secret(name):
-    """Read an environment variable or one Colab secret without printing its value."""
-    value = os.getenv(name, "")
-    if value:
-        return value
-    try:
-        from google.colab import userdata
-        return userdata.get(name) or ""
-    except Exception:
-        return ""
+from huggingface_hub import get_token
 
+HF_TOKEN = get_token()
 
-GEMINI_API_KEY = load_secret("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY", "")
-HF_TOKEN = load_secret("HF_TOKEN")
-if not GEMINI_API_KEY:
-    raise RuntimeError(
-        "Add GOOGLE_API_KEY to Colab Secrets and enable notebook access, "
-        "or set GOOGLE_API_KEY in the environment before continuing."
-    )
-
-# The helper and Hugging Face clients reuse these values without another vault request.
-os.environ["GOOGLE_API_KEY"] = GEMINI_API_KEY
-if HF_TOKEN:
-    os.environ["HF_TOKEN"] = HF_TOKEN
-print("Gemini credentials ready; " + ("HF_TOKEN configured." if HF_TOKEN else "using public Hugging Face models."))
-
-GEMINI_MODEL = "gemini-3.6-flash"
 EMBED_MODEL  = "BAAI/bge-small-en-v1.5"
 GRAPH_FILE   = "incident_knowledge_graph.graphml"
 if not pathlib.Path(GRAPH_FILE).exists() and pathlib.Path("incident_knowledge_graph.graphml.xml").exists():
     GRAPH_FILE = "incident_knowledge_graph.graphml.xml"
 
-chat_model = ChatGoogleGenerativeAI(
-    model=GEMINI_MODEL,
-    google_api_key=GEMINI_API_KEY,
-    thinking_level="low",
-    max_retries=6,
-)
-print(f"LLM ready — {GEMINI_MODEL}")
+if colab_ai is not None:
+    from langchain_core.runnables import RunnableLambda
+
+    chat_model = RunnableLambda(lambda prompt: colab_ai.generate_text(prompt.to_string()))
+    print("Using Colab AI for generation.")
+else:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("For a local run, set GOOGLE_API_KEY or open this notebook in Google Colab.")
+    chat_model = ChatGoogleGenerativeAI(
+        model="gemini-3.6-flash", google_api_key=api_key, thinking_level="low", max_retries=6,
+    )
+    print("Using the Gemini Developer API for generation.")
 
 embeddings = HuggingFaceEmbeddings(
     model_name=EMBED_MODEL, model_kwargs={"token": HF_TOKEN or False}

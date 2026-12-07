@@ -33,22 +33,16 @@ Run the notebooks in order. Each lab builds the concepts used by the next one.
 | 4. Agentic GraphRAG | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AmmarMohanna/oreilly-agentic-graphrag/blob/main/4.Agentic_graphrag/04_agentic_graphrag.ipynb) | Wraps retrieval skills as tools and uses an agent loop to route incident questions across vector, graph, runbook, and memory capabilities. | An autonomous incident commander with episodic memory. |
 | 5. Evaluation Harness | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AmmarMohanna/oreilly-agentic-graphrag/blob/main/5.Hardening_Production/05_evaluation_harness.ipynb) | Compares vector RAG, GraphRAG, and agentic GraphRAG against golden questions, then demonstrates a live knowledge update and regression test. | Evaluation results and production hardening checklist. |
 
-## Credentials Needed
+## Model setup
 
-Some labs call Gemini and use public Hugging Face models. In Colab, add these
-secrets before running the notebooks:
+In hosted Google Colab, select **Run all**. Labs 1, 3, 4, and 5 use Colab AI
+through your signed-in account. Lab 2 runs entirely in Python. Model access
+depends on your Colab account and its usage limits.
 
-| Secret | Used for |
-| --- | --- |
-| `GOOGLE_API_KEY` | **Required.** Gemini 3.6 Flash generation through the Google Generative AI API. |
-| `HF_TOKEN` | Optional but recommended. Avoids anonymous Hugging Face download rate limits. |
-
-In Colab, open the left sidebar, choose **Secrets**, add `GOOGLE_API_KEY`, and
-enable notebook access. Add `HF_TOKEN` the same way if you have one.
-
-Labs 1, 3, 4, and 5 need available Gemini API quota. If Gemini returns
-HTTP 402 for depleted credits, check the key's project balance in Google AI
-Studio. Lab 2 runs without a Gemini key.
+For local Jupyter, set `GOOGLE_API_KEY` or `GEMINI_API_KEY` to a Gemini
+Developer API key with available quota. The embedding models are public.
+An optional `HF_TOKEN` in Colab Secrets or your local environment increases
+Hugging Face download limits.
 
 ## Data Availability
 
@@ -56,9 +50,6 @@ All workshop data and helper files are included in this repository. When a lab
 is opened directly in Colab, the notebook checks for its required companion
 files and downloads them from this GitHub repo if they are missing. Learners do
 not need to upload JSON, GraphML, ZIP, or Python helper files manually.
-
-The only manual setup required is adding `GOOGLE_API_KEY` (plus the optional
-`HF_TOKEN`) as described above.
 
 ## Repo Map
 
@@ -136,7 +127,7 @@ By the end of the workshop, participants should be able to explain and build:
 
 ## Recommended Run Order
 
-1. Open Lab 1 in Colab and add `GOOGLE_API_KEY` (plus optional `HF_TOKEN`) to Secrets.
+1. Open Lab 1 in hosted Google Colab with your Google account.
 2. Run Lab 1 to see the baseline and limitations.
 3. Run Lab 2 to build the graph model.
 4. Run Lab 3 to compare local and global graph retrieval.
